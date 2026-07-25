@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>共通教材メーカー｜四択クイズ</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#fff;--text:#1f2937;--sub:#64748b;--line:#dbe3ee;--primary:#2563eb;--primary-dark:#1d4ed8;--ok:#15803d;--ng:#b91c1c}
+    *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+    .container{width:min(960px,calc(100% - 28px));margin:24px auto 60px}header{margin-bottom:18px}h1{margin:0 0 6px;font-size:clamp(1.6rem,4vw,2.3rem)}h2{margin-top:0;font-size:1.25rem}.lead{margin:0;color:var(--sub)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(30,41,59,.06);margin-bottom:18px}.instructions{background:#eff6ff;border-left:5px solid var(--primary)}.ai-helper{margin-top:16px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px}.ai-helper-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ai-helper-title{margin:0;font-size:1rem}.copy-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;padding:8px 12px;background:#334155;font-size:.9rem;transition:background-color .18s ease,transform .12s ease,box-shadow .18s ease}.copy-button:hover{background:#1e293b}.copy-button:active{transform:scale(.96)}.copy-button.copied{background:var(--ok);box-shadow:0 0 0 4px rgba(21,128,61,.16)}.share-button{background:#0f766e;display:inline-flex;align-items:center;justify-content:center;gap:7px}.share-button:hover{background:#115e59}.share-button:disabled{opacity:.65;cursor:wait}.share-button.copied{background:var(--ok);box-shadow:0 0 0 4px rgba(21,128,61,.16)}body.shared-mode header .lead{display:none}.copy-icon,.check-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.check-icon{display:none}.copy-button.copied .copy-icon{display:none}.copy-button.copied .check-icon{display:block}.prompt-box{width:100%;min-height:230px;margin:0;padding:12px;overflow:auto;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--text);font-family:inherit;font-size:.94rem;line-height:1.65;white-space:pre-wrap}.copy-message{min-height:1.5em;margin-top:7px;color:var(--ok);font-size:.9rem;font-weight:700}
+    code{background:#e2e8f0;border-radius:5px;padding:2px 5px}textarea{width:100%;min-height:220px;resize:vertical;border:1px solid #b8c4d3;border-radius:10px;padding:12px;font:inherit;line-height:1.55;background:#fff}
+    textarea:focus,button:focus-visible{outline:3px solid rgba(37,99,235,.25);outline-offset:2px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    button{appearance:none;border:0;border-radius:10px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer;background:var(--primary);color:#fff}button:hover{background:var(--primary-dark)}button.secondary{background:#475569}button.light{background:#e2e8f0;color:#1e293b}button:disabled{opacity:.5;cursor:not-allowed}
+    .status{min-height:1.7em;margin-top:10px;font-weight:700;white-space:pre-wrap}.status.error{color:var(--ng)}.status.success{color:var(--ok)}.hidden{display:none!important}
+    .quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--sub);font-weight:700;margin-bottom:12px}.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:22px}.progress>div{height:100%;width:0;background:var(--primary);transition:width .25s ease}
+    .question{font-size:clamp(1.2rem,3vw,1.65rem);font-weight:800;margin:0 0 16px;white-space:pre-wrap}.question-image{display:block;max-width:min(100%,620px);max-height:360px;margin:0 auto 18px;border-radius:12px;object-fit:contain;border:1px solid var(--line)}
+    .choices{display:grid;gap:10px}.choice{width:100%;text-align:left;background:#f8fafc;color:var(--text);border:2px solid var(--line);padding:14px;font-weight:700}.choice:hover{background:#eff6ff;border-color:#93b4f5}.choice.selected{border-color:var(--primary);background:#dbeafe}.choice.correct{border-color:var(--ok);background:#dcfce7}.choice.incorrect{border-color:var(--ng);background:#fee2e2}
+    .feedback{margin-top:18px;border-radius:10px;padding:14px;font-weight:700}.feedback.ok{color:#14532d;background:#dcfce7}.feedback.ng{color:#7f1d1d;background:#fee2e2}.explanation{margin-top:8px;font-weight:500;white-space:pre-wrap}
+    .result-score{text-align:center;font-size:clamp(2.4rem,8vw,4.8rem);font-weight:900;color:var(--primary);margin:12px 0}.result-message{text-align:center;font-size:1.2rem;font-weight:700}details{margin-top:16px}.sample-table{overflow-x:auto}
+    table{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:#edf2f7}footer{color:var(--sub);text-align:center;font-size:.9rem}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header><h1>共通教材メーカー</h1><p class="lead">スプレッドシートの問題表を貼り付けて、四択クイズを作成します。</p></header>
+    <section id="editorSection" class="card">
+      <h2>1．問題データを貼り付ける</h2>
+      <div class="card instructions">Googleスプレッドシートで、次の8列を作成してください。<br><strong>問題文／選択肢1／選択肢2／選択肢3／選択肢4／正解／解説／画像URL</strong><br>正解には <code>1</code>～<code>4</code> の番号を入力します。画像が不要な場合、画像URLは空欄で構いません。<div class="ai-helper"><div class="ai-helper-header"><h3 class="ai-helper-title">AIで問題作成を補助するプロンプト例</h3><button id="copyPromptButton" type="button" class="copy-button" aria-label="プロンプトをコピー" title="プロンプトをコピー"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4 4L19 7"></path></svg><span class="copy-button-label">コピー</span></button></div><div id="aiPrompt" class="prompt-box" role="textbox" aria-label="AIに入力するプロンプト例">次の内容から四択問題を作成してください。
+
+Googleスプレッドシートにそのまま貼り付けられる、タブ区切りの表で出力してください。
+列は必ず次の8列、この順番にしてください。
+
+問題文	選択肢1	選択肢2	選択肢3	選択肢4	正解	解説	画像URL
+
+正解欄には、正しい選択肢の番号を1～4の数字だけで入力してください。
+画像を使わない場合、画像URLは空欄にしてください。
+1行目には見出しを入れ、表以外の説明文は出力しないでください。
+
+【問題作成に使う内容】
+ここに学習内容や資料を貼り付けてください。</div><div id="copyMessage" class="copy-message" aria-live="polite"></div></div></div>
+      <textarea id="dataInput" aria-label="問題データ入力欄" spellcheck="false"></textarea>
+      <div class="toolbar"><button id="loadSampleButton" type="button" class="light">サンプルを入力</button><button id="startButton" type="button">クイズを開始</button><button id="shareButton" type="button" class="share-button"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4 4L19 7"></path></svg><span id="shareButtonLabel">児童用URLをコピー</span></button><button id="clearButton" type="button" class="secondary">入力を消去</button></div>
+      <div id="inputStatus" class="status" aria-live="polite"></div>
+      <details><summary>入力例を見る</summary><div class="sample-table"><table><thead><tr><th>問題文</th><th>選択肢1</th><th>選択肢2</th><th>選択肢3</th><th>選択肢4</th><th>正解</th><th>解説</th><th>画像URL</th></tr></thead><tbody><tr><td>6×7はいくつですか。</td><td>36</td><td>42</td><td>48</td><td>56</td><td>2</td><td>6を7回たすと42です。</td><td></td></tr></tbody></table></div></details>
+    </section>
+    <section id="quizSection" class="card hidden">
+      <div class="quiz-top"><span id="questionCounter">第1問</span><span id="scoreDisplay">正解 0問</span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <p id="questionText" class="question"></p><img id="questionImage" class="question-image hidden" alt="問題に関する画像">
+      <div id="choiceContainer" class="choices"></div>
+      <div id="feedback" class="feedback hidden" aria-live="polite"><div id="feedbackTitle"></div><div id="explanation" class="explanation"></div></div>
+      <div class="toolbar"><button id="answerButton" type="button" disabled>答え合わせ</button><button id="nextButton" type="button" class="secondary hidden">次の問題</button><button id="quitButton" type="button" class="light">編集画面へ戻る</button></div>
+    </section>
+    <section id="resultSection" class="card hidden">
+      <h2>結果</h2><div id="resultScore" class="result-score"></div><p id="resultMessage" class="result-message"></p>
+      <div class="toolbar"><button id="retryButton" type="button">同じ問題でもう一度</button><button id="backButton" type="button" class="secondary">問題を編集する</button></div>
+    </section>
+    <footer>入力した問題データはブラウザ内で処理され、外部へ送信されません。</footer>
+  </main>
+<script>
+"use strict";
+const sampleData=[["問題文","選択肢1","選択肢2","選択肢3","選択肢4","正解","解説","画像URL"],["6×7はいくつですか。","36","42","48","56","2","6を7回たすと42です。",""],["日本の首都はどこですか。","大阪","札幌","東京","福岡","3","日本の首都は東京です。",""]].map(r=>r.join("\t")).join("\n");
+const $=id=>document.getElementById(id);const editorSection=$("editorSection"),quizSection=$("quizSection"),resultSection=$("resultSection"),dataInput=$("dataInput"),inputStatus=$("inputStatus"),copyPromptButton=$("copyPromptButton"),aiPrompt=$("aiPrompt"),copyMessage=$("copyMessage"),copyButtonLabel=copyPromptButton.querySelector(".copy-button-label"),questionCounter=$("questionCounter"),scoreDisplay=$("scoreDisplay"),progressBar=$("progressBar"),questionText=$("questionText"),questionImage=$("questionImage"),choiceContainer=$("choiceContainer"),feedback=$("feedback"),feedbackTitle=$("feedbackTitle"),explanation=$("explanation"),answerButton=$("answerButton"),nextButton=$("nextButton"),resultScore=$("resultScore"),resultMessage=$("resultMessage"),shareButton=$("shareButton"),shareButtonLabel=$("shareButtonLabel"),quitButton=$("quitButton"),backButton=$("backButton");
+let questions=[],currentIndex=0,score=0,selectedChoice=null,answered=false,isSharedQuiz=false;
+function showSection(s){[editorSection,quizSection,resultSection].forEach(x=>x.classList.add("hidden"));s.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function setStatus(m,t=""){inputStatus.textContent=m;inputStatus.className="status";if(t)inputStatus.classList.add(t)}
+function parseData(raw){const text=raw.trim();if(!text)throw new Error("問題データを貼り付けてください。");const rows=text.split(/\r?\n/).map(l=>l.split("\t")).filter(r=>r.some(c=>c.trim()!==""));const first=(rows[0][0]||"").trim().toLowerCase();const hasHeader=["問題文","問題","question"].includes(first);const dataRows=hasHeader?rows.slice(1):rows;const parsed=[],errors=[];dataRows.forEach((row,i)=>{const n=i+(hasHeader?2:1),c=Array.from({length:8},(_,j)=>(row[j]||"").trim()),[q,a,b,d,e,correctRaw,exp,img]=c,correct=Number(correctRaw);if(!q&&!a&&!b&&!d&&!e)return;if(!q){errors.push(`${n}行目：問題文がありません。`);return}if([a,b,d,e].some(x=>!x)){errors.push(`${n}行目：4つの選択肢をすべて入力してください。`);return}if(![1,2,3,4].includes(correct)){errors.push(`${n}行目：正解は1～4の数字で入力してください。`);return}parsed.push({question:q,choices:[a,b,d,e],correctIndex:correct-1,explanation:exp,imageUrl:img})});if(errors.length)throw new Error(errors.slice(0,5).join("\n"));if(!parsed.length)throw new Error("有効な問題がありません。");return parsed}
+
+
+function bytesToBase64Url(bytes){
+  let binary="";
+  const chunkSize=0x8000;
+  for(let i=0;i<bytes.length;i+=chunkSize){
+    binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
+  }
+  return btoa(binary)
+    .replace(/\+/g,"-")
+    .replace(/\//g,"_")
+    .replace(/=+$/,"");
+}
+
+function base64UrlToBytes(value){
+  const padded=value
+    .replace(/-/g,"+")
+    .replace(/_/g,"/")
+    +"=".repeat((4-value.length%4)%4);
+  const binary=atob(padded);
+  return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+}
+
+async function compressQuizData(text){
+  const inputBytes=new TextEncoder().encode(text);
+
+  if("CompressionStream" in window){
+    const stream=new Blob([inputBytes])
+      .stream()
+      .pipeThrough(new CompressionStream("deflate-raw"));
+    const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
+    return "c."+bytesToBase64Url(compressed);
+  }
+
+  // 古いブラウザ向けフォールバック。圧縮はしません。
+  return "u."+bytesToBase64Url(inputBytes);
+}
+
+async function decompressQuizData(value){
+  const separator=value.indexOf(".");
+  if(separator<1)throw new Error("URLのクイズデータ形式が正しくありません。");
+
+  const mode=value.slice(0,separator);
+  const bytes=base64UrlToBytes(value.slice(separator+1));
+
+  if(mode==="u"){
+    return new TextDecoder().decode(bytes);
+  }
+
+  if(mode==="c"){
+    if(!("DecompressionStream" in window)){
+      throw new Error("このブラウザは圧縮クイズの展開に対応していません。最新版のChromeまたはEdgeで開いてください。");
+    }
+    const stream=new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    const restored=new Uint8Array(await new Response(stream).arrayBuffer());
+    return new TextDecoder().decode(restored);
+  }
+
+  throw new Error("未対応のクイズデータ形式です。");
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    return true;
+  }catch(error){
+    const area=document.createElement("textarea");
+    area.value=text;
+    area.setAttribute("readonly","");
+    area.style.position="fixed";
+    area.style.opacity="0";
+    document.body.appendChild(area);
+    area.select();
+    let copied=false;
+    try{copied=document.execCommand("copy")}catch(e){copied=false}
+    area.remove();
+    return copied;
+  }
+}
+
+async function createShareUrl(){
+  try{
+    parseData(dataInput.value);
+
+    shareButton.disabled=true;
+    shareButtonLabel.textContent="URLを作成中…";
+    setStatus("クイズデータを圧縮しています…","");
+
+    const compressed=await compressQuizData(dataInput.value.trim());
+    const baseUrl=location.href.split("?")[0].split("#")[0];
+    const url=`${baseUrl}?q=${compressed}`;
+
+    if(url.length>7000){
+      setStatus(
+        `URLが長すぎます（${url.length.toLocaleString()}文字）。問題数、解説、画像URLを減らしてください。`,
+        "error"
+      );
+      return;
+    }
+
+    const copied=await copyText(url);
+
+    if(!copied){
+      setStatus("URLを自動コピーできませんでした。ブラウザのアドレス欄からコピーしてください。","error");
+      history.replaceState(null,"",`?q=${compressed}`);
+      return;
+    }
+
+    shareButton.classList.add("copied");
+    shareButtonLabel.textContent="URLをコピー済み";
+    setStatus(
+      `児童用URLをコピーしました（${url.length.toLocaleString()}文字）。Classroomなどに貼り付けてください。`,
+      "success"
+    );
+
+    setTimeout(()=>{
+      shareButton.classList.remove("copied");
+      shareButtonLabel.textContent="児童用URLをコピー";
+    },2400);
+  }catch(error){
+    setStatus(error.message,"error");
+  }finally{
+    shareButton.disabled=false;
+    if(!shareButton.classList.contains("copied")){
+      shareButtonLabel.textContent="児童用URLをコピー";
+    }
+  }
+}
+
+async function loadSharedQuiz(){
+  const encoded=new URLSearchParams(location.search).get("q");
+  if(!encoded)return false;
+
+  try{
+    const quizText=await decompressQuizData(encoded);
+    dataInput.value=quizText;
+    questions=parseData(quizText);
+    isSharedQuiz=true;
+
+    document.body.classList.add("shared-mode");
+    document.querySelector("header h1").textContent="四択クイズ";
+    quitButton.classList.add("hidden");
+    backButton.classList.add("hidden");
+
+    currentIndex=0;
+    score=0;
+    showSection(quizSection);
+    renderQuestion();
+    return true;
+  }catch(error){
+    setStatus(
+      `児童用URLを読み込めませんでした：${error.message}`,
+      "error"
+    );
+    showSection(editorSection);
+    return false;
+  }
+}
+function startQuiz(){try{questions=parseData(dataInput.value);currentIndex=0;score=0;setStatus(`${questions.length}問を読み込みました。`,"success");showSection(quizSection);renderQuestion()}catch(e){setStatus(e.message,"error")}}
+function renderQuestion(){const item=questions[currentIndex];selectedChoice=null;answered=false;questionCounter.textContent=`第${currentIndex+1}問／全${questions.length}問`;scoreDisplay.textContent=`正解 ${score}問`;progressBar.style.width=`${currentIndex/questions.length*100}%`;questionText.textContent=item.question;if(item.imageUrl){questionImage.src=item.imageUrl;questionImage.classList.remove("hidden");questionImage.onerror=()=>questionImage.classList.add("hidden")}else{questionImage.removeAttribute("src");questionImage.classList.add("hidden")}choiceContainer.innerHTML="";item.choices.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.className="choice";b.textContent=`${i+1}．${t}`;b.addEventListener("click",()=>selectChoice(i));choiceContainer.appendChild(b)});feedback.className="feedback hidden";feedbackTitle.textContent="";explanation.textContent="";answerButton.disabled=true;answerButton.classList.remove("hidden");nextButton.classList.add("hidden");nextButton.textContent=currentIndex===questions.length-1?"結果を見る":"次の問題"}
+function selectChoice(i){if(answered)return;selectedChoice=i;answerButton.disabled=false;document.querySelectorAll(".choice").forEach((b,j)=>b.classList.toggle("selected",j===i))}
+function checkAnswer(){if(selectedChoice===null||answered)return;answered=true;const item=questions[currentIndex],ok=selectedChoice===item.correctIndex;if(ok)score++;scoreDisplay.textContent=`正解 ${score}問`;document.querySelectorAll(".choice").forEach((b,i)=>{b.disabled=true;b.classList.remove("selected");if(i===item.correctIndex)b.classList.add("correct");else if(i===selectedChoice)b.classList.add("incorrect")});feedback.className=`feedback ${ok?"ok":"ng"}`;feedbackTitle.textContent=ok?"正解です。":`不正解です。正解は「${item.choices[item.correctIndex]}」です。`;explanation.textContent=item.explanation?`解説：${item.explanation}`:"解説は登録されていません。";answerButton.classList.add("hidden");nextButton.classList.remove("hidden");progressBar.style.width=`${(currentIndex+1)/questions.length*100}%`}
+function goNext(){if(currentIndex<questions.length-1){currentIndex++;renderQuestion()}else showResult()}
+function showResult(){backButton.classList.toggle("hidden",isSharedQuiz);const p=Math.round(score/questions.length*100);resultScore.textContent=`${score}／${questions.length}問`;resultMessage.textContent=p===100?"全問正解です。すばらしい！":p>=80?"よく理解できています。":p>=60?"あと少しです。解説を確認してみましょう。":"もう一度挑戦して、理解を確かめましょう。";showSection(resultSection)}
+async function copyPrompt(){const t=aiPrompt.textContent.trim();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const r=document.createRange();r.selectNodeContents(aiPrompt);const s=window.getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand("copy")}catch(err){ok=false}s.removeAllRanges()}if(ok){copyPromptButton.classList.add("copied");copyButtonLabel.textContent="コピー済み";copyMessage.textContent="Geminiの入力欄に貼り付けてください。"}else{copyMessage.textContent="自動コピーできませんでした。文章を選択してコピーしてください。"}setTimeout(()=>{copyPromptButton.classList.remove("copied");copyButtonLabel.textContent="コピー";copyMessage.textContent=""},2200)}copyPromptButton.addEventListener("click",copyPrompt);$("loadSampleButton").addEventListener("click",()=>{dataInput.value=sampleData;setStatus("サンプル問題を入力しました。","success")});$("clearButton").addEventListener("click",()=>{dataInput.value="";setStatus("");dataInput.focus()});$("startButton").addEventListener("click",startQuiz);shareButton.addEventListener("click",createShareUrl);answerButton.addEventListener("click",checkAnswer);nextButton.addEventListener("click",goNext);quitButton.addEventListener("click",()=>showSection(editorSection));$("retryButton").addEventListener("click",()=>{currentIndex=0;score=0;showSection(quizSection);renderQuestion()});backButton.addEventListener("click",()=>showSection(editorSection));(async()=>{
+  const loaded=await loadSharedQuiz();
+  if(!loaded)dataInput.value=sampleData;
+})();
+</script>
+</body>
+</html>
