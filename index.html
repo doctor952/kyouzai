@@ -68,66 +68,8 @@ function setStatus(m,t=""){inputStatus.textContent=m;inputStatus.className="stat
 function parseData(raw){const text=raw.trim();if(!text)throw new Error("問題データを貼り付けてください。");const rows=text.split(/\r?\n/).map(l=>l.split("\t")).filter(r=>r.some(c=>c.trim()!==""));const first=(rows[0][0]||"").trim().toLowerCase();const hasHeader=["問題文","問題","question"].includes(first);const dataRows=hasHeader?rows.slice(1):rows;const parsed=[],errors=[];dataRows.forEach((row,i)=>{const n=i+(hasHeader?2:1),c=Array.from({length:8},(_,j)=>(row[j]||"").trim()),[q,a,b,d,e,correctRaw,exp,img]=c,correct=Number(correctRaw);if(!q&&!a&&!b&&!d&&!e)return;if(!q){errors.push(`${n}行目：問題文がありません。`);return}if([a,b,d,e].some(x=>!x)){errors.push(`${n}行目：4つの選択肢をすべて入力してください。`);return}if(![1,2,3,4].includes(correct)){errors.push(`${n}行目：正解は1～4の数字で入力してください。`);return}parsed.push({question:q,choices:[a,b,d,e],correctIndex:correct-1,explanation:exp,imageUrl:img})});if(errors.length)throw new Error(errors.slice(0,5).join("\n"));if(!parsed.length)throw new Error("有効な問題がありません。");return parsed}
 
 
-function bytesToBase64Url(bytes){
-  let binary="";
-  const chunkSize=0x8000;
-  for(let i=0;i<bytes.length;i+=chunkSize){
-    binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
-  }
-  return btoa(binary)
-    .replace(/\+/g,"-")
-    .replace(/\//g,"_")
-    .replace(/=+$/,"");
-}
 
-function base64UrlToBytes(value){
-  const padded=value
-    .replace(/-/g,"+")
-    .replace(/_/g,"/")
-    +"=".repeat((4-value.length%4)%4);
-  const binary=atob(padded);
-  return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
-}
-
-async function compressQuizData(text){
-  const inputBytes=new TextEncoder().encode(text);
-
-  if("CompressionStream" in window){
-    const stream=new Blob([inputBytes])
-      .stream()
-      .pipeThrough(new CompressionStream("deflate-raw"));
-    const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
-    return "c."+bytesToBase64Url(compressed);
-  }
-
-  // 古いブラウザ向けフォールバック。圧縮はしません。
-  return "u."+bytesToBase64Url(inputBytes);
-}
-
-async function decompressQuizData(value){
-  const separator=value.indexOf(".");
-  if(separator<1)throw new Error("URLのクイズデータ形式が正しくありません。");
-
-  const mode=value.slice(0,separator);
-  const bytes=base64UrlToBytes(value.slice(separator+1));
-
-  if(mode==="u"){
-    return new TextDecoder().decode(bytes);
-  }
-
-  if(mode==="c"){
-    if(!("DecompressionStream" in window)){
-      throw new Error("このブラウザは圧縮クイズの展開に対応していません。最新版のChromeまたはEdgeで開いてください。");
-    }
-    const stream=new Blob([bytes])
-      .stream()
-      .pipeThrough(new DecompressionStream("deflate-raw"));
-    const restored=new Uint8Array(await new Response(stream).arrayBuffer());
-    return new TextDecoder().decode(restored);
-  }
-
-  throw new Error("未対応のクイズデータ形式です。");
-}
+const WORKER_API="https://quiz-storage.am6zzz.workers.dev";
 
 async function copyText(text){
   try{
@@ -153,33 +95,36 @@ async function createShareUrl(){
     parseData(dataInput.value);
 
     shareButton.disabled=true;
-    shareButtonLabel.textContent="URLを作成中…";
-    setStatus("クイズデータを圧縮しています…","");
+    shareButtonLabel.textContent="保存中…";
+    setStatus("Cloudflareへクイズを保存しています…","");
 
-    const compressed=await compressQuizData(dataInput.value.trim());
-    const baseUrl=location.href.split("?")[0].split("#")[0];
-    const url=`${baseUrl}?q=${compressed}`;
+    const response=await fetch(`${WORKER_API}/quiz`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        quizData:dataInput.value.trim()
+      })
+    });
 
-    if(url.length>7000){
-      setStatus(
-        `URLが長すぎます（${url.length.toLocaleString()}文字）。問題数、解説、画像URLを減らしてください。`,
-        "error"
-      );
-      return;
+    const result=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(result.error||`保存に失敗しました（${response.status}）`);
     }
 
-    const copied=await copyText(url);
+    const baseUrl=location.href.split("?")[0].split("#")[0];
+    const studentUrl=`${baseUrl}?id=${encodeURIComponent(result.id)}`;
+    const copied=await copyText(studentUrl);
 
     if(!copied){
-      setStatus("URLを自動コピーできませんでした。ブラウザのアドレス欄からコピーしてください。","error");
-      history.replaceState(null,"",`?q=${compressed}`);
+      setStatus(`URLを作成しました：${studentUrl}`,"success");
       return;
     }
 
     shareButton.classList.add("copied");
     shareButtonLabel.textContent="URLをコピー済み";
     setStatus(
-      `児童用URLをコピーしました（${url.length.toLocaleString()}文字）。Classroomなどに貼り付けてください。`,
+      `児童用URLをコピーしました。クイズID：${result.id}`,
       "success"
     );
 
@@ -188,7 +133,7 @@ async function createShareUrl(){
       shareButtonLabel.textContent="児童用URLをコピー";
     },2400);
   }catch(error){
-    setStatus(error.message,"error");
+    setStatus(`URLを作成できませんでした：${error.message}`,"error");
   }finally{
     shareButton.disabled=false;
     if(!shareButton.classList.contains("copied")){
@@ -198,31 +143,43 @@ async function createShareUrl(){
 }
 
 async function loadSharedQuiz(){
-  const encoded=new URLSearchParams(location.search).get("q");
-  if(!encoded)return false;
+  const id=new URLSearchParams(location.search).get("id");
+  if(!id)return false;
 
   try{
-    const quizText=await decompressQuizData(encoded);
-    dataInput.value=quizText;
-    questions=parseData(quizText);
     isSharedQuiz=true;
-
     document.body.classList.add("shared-mode");
     document.querySelector("header h1").textContent="四択クイズ";
+    editorSection.classList.add("hidden");
+    quizSection.classList.add("hidden");
+    resultSection.classList.add("hidden");
     quitButton.classList.add("hidden");
     backButton.classList.add("hidden");
 
+    const response=await fetch(
+      `${WORKER_API}/quiz/${encodeURIComponent(id)}`
+    );
+    const result=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(result.error||`読込に失敗しました（${response.status}）`);
+    }
+
+    dataInput.value=result.quizData;
+    questions=parseData(result.quizData);
     currentIndex=0;
     score=0;
     showSection(quizSection);
     renderQuestion();
     return true;
   }catch(error){
+    isSharedQuiz=false;
+    document.body.classList.remove("shared-mode");
+    showSection(editorSection);
     setStatus(
-      `児童用URLを読み込めませんでした：${error.message}`,
+      `児童用クイズを読み込めませんでした：${error.message}`,
       "error"
     );
-    showSection(editorSection);
     return false;
   }
 }
