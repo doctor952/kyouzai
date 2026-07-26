@@ -668,6 +668,104 @@
         gap: 10px;
       }
     }
+
+    /* レイアウト調整 */
+    .container {
+      width: min(1120px, calc(100% - 32px));
+    }
+
+    .section-head {
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .editor-subtitle {
+      margin: 6px 0 0;
+    }
+
+    .top-action-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 8px 0 4px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #f8f9fa;
+      border: 1px solid var(--line);
+    }
+
+    .top-action-row button {
+      width: 100%;
+      min-width: 0;
+      padding-inline: 14px;
+      white-space: nowrap;
+    }
+
+    .paste-area {
+      margin-top: 18px;
+    }
+
+    .paste-heading {
+      display: block;
+      margin-bottom: 4px;
+      font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.01em;
+    }
+
+    .paste-description {
+      margin: 0 0 10px;
+      color: var(--sub);
+      font-size: .94rem;
+    }
+
+    .paste-area textarea {
+      min-height: 330px;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .example-details {
+      margin-top: 14px;
+    }
+
+    .ai-helper-bottom {
+      margin-top: 28px;
+      width: 100%;
+      border-radius: 20px;
+    }
+
+    .ai-helper-bottom .prompt-box {
+      min-height: 190px;
+      max-height: none;
+    }
+
+    .quiz-card,
+    .result-card {
+      margin-top: 24px;
+    }
+
+    .result-toolbar {
+      justify-content: center;
+    }
+
+    @media (max-width: 840px) {
+      .top-action-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .top-action-row {
+        grid-template-columns: 1fr;
+      }
+
+      .paste-area textarea {
+        min-height: 270px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -692,46 +790,115 @@
   </header>
 
   <main class="container">
-    <div class="hero-grid">
-      <div>
-        <section id="editorSection" class="card section-card">
-          <div class="card-pad">
-            <div class="section-head">
-              <div class="material-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h6l5 5v13H5V3h3Z"/><path d="M14 3v6h6"/></svg>
-              </div>
-              <h2>クイズを作成</h2>
-            </div>
-            <p class="section-sub">問題を入力し、児童用の短いURLを作成します。</p>
+    <section id="editorSection" class="card section-card">
+      <div class="card-pad">
+        <div class="section-head">
+          <div class="material-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3h6l5 5v13H5V3h3Z"/>
+              <path d="M14 3v6h6"/>
+            </svg>
+          </div>
+          <div>
+            <h2>クイズを作成</h2>
+            <p class="section-sub editor-subtitle">問題を貼り付けて、クイズの確認や児童用URLの作成ができます。</p>
+          </div>
+        </div>
 
-            <label class="label" for="dataInput">問題を入力してください</label>
+        <div class="top-action-row" aria-label="クイズ操作">
+          <button id="startButton" type="button" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="m8 5 11 7-11 7z"/>
+            </svg>
+            クイズを開始
+          </button>
 
-            <div class="hint-box">
-              <div class="icon">i</div>
-              <div>
-                <p>1行につき1問、スプレッドシートの8列形式で貼り付けてください。</p>
-                <p><strong>問題文／選択肢1／選択肢2／選択肢3／選択肢4／正解／解説／画像URL</strong></p>
-                <p>正解には <strong>1〜4</strong> の数字を入れます。画像が不要な場合、画像URLは空欄でかまいません。</p>
-              </div>
-            </div>
+          <button id="shareButton" type="button" class="btn-share">
+            <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="11" height="11" rx="2"></rect>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
+            </svg>
+            <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5l4 4L19 7"></path>
+            </svg>
+            <span id="shareButtonLabel">児童用URLをコピー</span>
+          </button>
 
-            <div class="ai-helper">
-              <div class="ai-helper-header">
-                <h3 class="ai-helper-title">
-                  <span style="color:var(--blue);">✦</span> Geminiに使うプロンプト
-                </h3>
-                <button id="copyPromptButton" type="button" class="copy-button" aria-label="プロンプトをコピー" title="プロンプトをコピー">
-                  <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="8" y="8" width="11" height="11" rx="2"></rect>
-                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
-                  </svg>
-                  <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4 4L19 7"></path>
-                  </svg>
-                  <span class="copy-button-label">コピー</span>
-                </button>
-              </div>
-              <div id="aiPrompt" class="prompt-box" role="textbox" aria-label="AIに入力するプロンプト例">次の内容から四択問題を作成してください。
+          <button id="loadSampleButton" type="button" class="btn-secondary">
+            サンプルを入力
+          </button>
+
+          <button id="clearButton" type="button" class="btn-light">
+            入力を消去
+          </button>
+        </div>
+
+        <div id="inputStatus" class="status" aria-live="polite"></div>
+
+        <div class="paste-area">
+          <label class="paste-heading" for="dataInput">スプレッドシートから8列をコピー＆ペースト</label>
+          <p class="paste-description">
+            列の順番：問題文／選択肢1／選択肢2／選択肢3／選択肢4／正解／解説／画像URL
+          </p>
+          <textarea
+            id="dataInput"
+            spellcheck="false"
+            aria-label="問題データ入力欄"
+            placeholder="Googleスプレッドシートで8列を選択してコピーし、ここに貼り付けてください。"
+          ></textarea>
+        </div>
+
+        <details class="example-details">
+          <summary>入力例を見る</summary>
+          <div class="sample-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>問題文</th>
+                  <th>選択肢1</th>
+                  <th>選択肢2</th>
+                  <th>選択肢3</th>
+                  <th>選択肢4</th>
+                  <th>正解</th>
+                  <th>解説</th>
+                  <th>画像URL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>6×7はいくつですか。</td>
+                  <td>36</td>
+                  <td>42</td>
+                  <td>48</td>
+                  <td>56</td>
+                  <td>2</td>
+                  <td>6を7回たすと42です。</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="ai-helper ai-helper-bottom">
+          <div class="ai-helper-header">
+            <h3 class="ai-helper-title">
+              <span style="color:var(--blue);">✦</span>
+              Geminiに使うプロンプト
+            </h3>
+            <button id="copyPromptButton" type="button" class="copy-button" aria-label="プロンプトをコピー" title="プロンプトをコピー">
+              <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="11" height="11" rx="2"></rect>
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
+              </svg>
+              <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12.5l4 4L19 7"></path>
+              </svg>
+              <span class="copy-button-label">コピー</span>
+            </button>
+          </div>
+
+          <div id="aiPrompt" class="prompt-box" role="textbox" aria-label="AIに入力するプロンプト例">次の内容から四択問題を作成してください。
 
 Googleスプレッドシートにそのまま貼り付けられる、タブ区切りの表で出力してください。
 列は必ず次の8列、この順番にしてください。
@@ -744,163 +911,51 @@ Googleスプレッドシートにそのまま貼り付けられる、タブ区�
 
 【問題作成に使う内容】
 ここに学習内容や資料を貼り付けてください。</div>
-              <div id="copyMessage" class="copy-message" aria-live="polite"></div>
-            </div>
 
-            <textarea id="dataInput" spellcheck="false" aria-label="問題データ入力欄" placeholder="ここにGoogleスプレッドシートからコピーした問題表を貼り付けます。"></textarea>
-
-            <div class="toolbar">
-              <button id="startButton" type="button" class="btn-primary">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>
-                クイズを開始
-              </button>
-              <button id="shareButton" type="button" class="btn-share">
-                <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="8" y="8" width="11" height="11" rx="2"></rect>
-                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
-                </svg>
-                <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12.5l4 4L19 7"></path>
-                </svg>
-                <span id="shareButtonLabel">児童用URLをコピー</span>
-              </button>
-              <button id="loadSampleButton" type="button" class="btn-secondary">
-                サンプルを入力
-              </button>
-              <button id="clearButton" type="button" class="btn-light">
-                入力を消去
-              </button>
-            </div>
-
-            <div id="inputStatus" class="status" aria-live="polite"></div>
-
-            <details>
-              <summary>入力例を見る</summary>
-              <div class="sample-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>問題文</th>
-                      <th>選択肢1</th>
-                      <th>選択肢2</th>
-                      <th>選択肢3</th>
-                      <th>選択肢4</th>
-                      <th>正解</th>
-                      <th>解説</th>
-                      <th>画像URL</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>6×7はいくつですか。</td>
-                      <td>36</td>
-                      <td>42</td>
-                      <td>48</td>
-                      <td>56</td>
-                      <td>2</td>
-                      <td>6を7回たすと42です。</td>
-                      <td></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          </div>
-        </section>
-
-        <section id="quizSection" class="card section-card hidden" style="margin-top:24px;">
-          <div class="card-pad">
-            <div class="quiz-top">
-              <span id="questionCounter">第1問</span>
-              <span id="scoreDisplay">正解 0問</span>
-            </div>
-            <div class="progress"><div id="progressBar"></div></div>
-            <p id="questionText" class="question"></p>
-            <img id="questionImage" class="question-image hidden" alt="問題に関する画像" />
-            <div id="choiceContainer" class="choices"></div>
-
-            <div id="feedback" class="feedback hidden" aria-live="polite">
-              <div id="feedbackTitle"></div>
-              <div id="explanation" class="explanation"></div>
-            </div>
-
-            <div class="toolbar">
-              <button id="answerButton" type="button" class="btn-primary" disabled>答え合わせ</button>
-              <button id="nextButton" type="button" class="btn-secondary hidden">次の問題</button>
-              <button id="quitButton" type="button" class="btn-light">編集画面へ戻る</button>
-            </div>
-          </div>
-        </section>
-
-        <section id="resultSection" class="card section-card hidden" style="margin-top:24px;">
-          <div class="card-pad">
-            <h2 style="margin-top:0;">結果</h2>
-            <div id="resultScore" class="result-score"></div>
-            <p id="resultMessage" class="result-message"></p>
-            <div class="toolbar" style="justify-content:center;">
-              <button id="retryButton" type="button" class="btn-primary">同じ問題でもう一度</button>
-              <button id="backButton" type="button" class="btn-secondary">問題を編集する</button>
-            </div>
-          </div>
-        </section>
+          <div id="copyMessage" class="copy-message" aria-live="polite"></div>
+        </div>
       </div>
+    </section>
 
-      <aside class="side-stack">
-        <section class="card mini-card">
-          <h2 class="mini-title">
-            <span style="color:var(--green);">💡</span>
-            使い方
-          </h2>
-          <ol class="step-list">
-            <li class="step-item">
-              <div class="step-dot">1</div>
-              <div>
-                <h3>問題を入力</h3>
-                <p>Googleスプレッドシートから貼り付けるか、Geminiで作成した問題をそのまま貼ります。</p>
-              </div>
-            </li>
-            <li class="step-item">
-              <div class="step-dot">2</div>
-              <div>
-                <h3>URLを作成</h3>
-                <p>「児童用URLをコピー」を押すと、短いURLが生成されます。</p>
-              </div>
-            </li>
-            <li class="step-item">
-              <div class="step-dot">3</div>
-              <div>
-                <h3>児童に共有</h3>
-                <p>ClassroomやGoogleサイト、スプレッドシートなどにそのまま貼り付けて配布できます。</p>
-              </div>
-            </li>
-            <li class="step-item">
-              <div class="step-dot">4</div>
-              <div>
-                <h3>クイズに挑戦</h3>
-                <p>児童がURLを開くと、編集画面を見ずにすぐクイズが始まります。</p>
-              </div>
-            </li>
-          </ol>
-          <div class="safe-box">保存データはCloudflare Workers + KVで管理され、一定期間アクセスがない場合は自動的に削除されます。</div>
-        </section>
+    <section id="quizSection" class="card section-card hidden quiz-card">
+      <div class="card-pad">
+        <div class="quiz-top">
+          <span id="questionCounter">第1問</span>
+          <span id="scoreDisplay">正解 0問</span>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <p id="questionText" class="question"></p>
+        <img id="questionImage" class="question-image hidden" alt="問題に関する画像" />
+        <div id="choiceContainer" class="choices"></div>
 
-        <section class="card mini-card">
-          <h2 class="mini-title">
-            <span style="color:var(--blue);">🔗</span>
-            共有メモ
-          </h2>
-          <div class="generated-box">
-            <div class="url-box">「児童用URLをコピー」を押すとURLがクリップボードへコピーされます。</div>
-            <div class="generated-note">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-              <span>児童用URLは短いID方式です。問題数が増えてもURLが長くなりすぎません。</span>
-            </div>
-          </div>
-        </section>
-      </aside>
-    </div>
+        <div id="feedback" class="feedback hidden" aria-live="polite">
+          <div id="feedbackTitle"></div>
+          <div id="explanation" class="explanation"></div>
+        </div>
 
-    <footer>© 2026 クイズメーカー ｜ Powered by <a href="#" onclick="return false;">GitHub Pages</a> &amp; <a href="#" onclick="return false;">Cloudflare Workers + KV</a></footer>
+        <div class="toolbar">
+          <button id="answerButton" type="button" class="btn-primary" disabled>答え合わせ</button>
+          <button id="nextButton" type="button" class="btn-secondary hidden">次の問題</button>
+          <button id="quitButton" type="button" class="btn-light">編集画面へ戻る</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultSection" class="card section-card hidden result-card">
+      <div class="card-pad">
+        <h2 style="margin-top:0;">結果</h2>
+        <div id="resultScore" class="result-score"></div>
+        <p id="resultMessage" class="result-message"></p>
+        <div class="toolbar result-toolbar">
+          <button id="retryButton" type="button" class="btn-primary">同じ問題でもう一度</button>
+          <button id="backButton" type="button" class="btn-secondary">問題を編集する</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © 2026 クイズメーカー ｜ Powered by GitHub Pages &amp; Cloudflare Workers + KV
+    </footer>
   </main>
 
   <script>
